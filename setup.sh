@@ -189,8 +189,8 @@ mkdir -p "$WORKSPACE_DIR"
 echo ""
 echo "[1/6] Configuring placeholders..."
 
-find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | while read file; do
-    sed -i '' \
+find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | grep -E '(memory|roles)' | while read file; do
+    sed -i \
         -e "s|{{GITHUB_USER}}|$GITHUB_USER|g" \
         -e "s|{{WORKSPACE_DIR}}|$WORKSPACE_DIR|g" \
         -e "s|{{CLAUDE_PATH}}|$CLAUDE_PATH|g" \

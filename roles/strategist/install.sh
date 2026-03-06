@@ -2,6 +2,12 @@
 # Install Strategist Agent launchd jobs
 set -e
 
+if which launchctl >/dev/null 2>&1; then
+    echo "launchctl found, proceeding with installation..."
+else
+    echo "Skipping: launchctl not found. This script is intended for macOS."
+    exit 0;
+fi
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 LAUNCHD_DIR="$SCRIPT_DIR/scripts/launchd"
 TARGET_DIR="$HOME/Library/LaunchAgents"
