@@ -211,8 +211,8 @@ mkdir -p "$WORKSPACE_DIR"
 echo ""
 echo "[1/6] Configuring placeholders..."
 
-find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | while read file; do
-    sed -i '' \
+find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | grep -E '(memory|roles)' | while read file; do
+    sed -i'' \
         -e "s|{{GITHUB_USER}}|$GITHUB_USER|g" \
         -e "s|{{WORKSPACE_DIR}}|$WORKSPACE_DIR|g" \
         -e "s|{{CLAUDE_PATH}}|$CLAUDE_PATH|g" \
@@ -237,7 +237,7 @@ if [ "$EXOCORTEX_REPO" != "$CURRENT_DIR_NAME" ]; then
     else
         # Replace references in all text files
         find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | while read file; do
-            sed -i '' "s|$CURRENT_DIR_NAME|$EXOCORTEX_REPO|g" "$file"
+            sed -i'' "s|$CURRENT_DIR_NAME|$EXOCORTEX_REPO|g" "$file"
         done
 
         # Rename GitHub repo (if gh is available and not core mode)
@@ -276,6 +276,7 @@ else
     mkdir -p "$WORKSPACE_DIR/.claude"
     if [ -f "$TEMPLATE_DIR/.claude/settings.local.json" ]; then
         cp "$TEMPLATE_DIR/.claude/settings.local.json" "$WORKSPACE_DIR/.claude/settings.local.json"
+        cp "$TEMPLATE_DIR/.claude/.mcp.json" "$WORKSPACE_DIR/.mcp.json"
         echo "  Copied to $WORKSPACE_DIR/.claude/settings.local.json"
     else
         echo "  WARN: settings.local.json not found in template, skipping."
@@ -304,7 +305,7 @@ else
                 chmod +x "$role_dir/install.sh"
                 runner=$(grep '^runner:' "$role_yaml" | sed 's/runner: *//' | tr -d '"' | tr -d "'")
                 [ -n "$runner" ] && chmod +x "$role_dir/$runner" 2>/dev/null || true
-                bash "$role_dir/install.sh"
+                bash "$role_dir/install_autodetect.sh"
                 echo "  ✓ $role_name installed"
             else
                 echo "  WARN: $role_name/install.sh not found, skipping."
