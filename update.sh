@@ -217,7 +217,7 @@ CHANGED_FILES=$(git diff --name-only "$LOCAL".."$UPSTREAM" 2>/dev/null || echo "
 
 reinstall_role() {
     local role_name="$1"
-    local install_script="$EXOCORTEX_DIR/roles/$role_name/install.sh"
+    local install_script="$EXOCORTEX_DIR/roles/$role_name/install_autodetect.sh"
     if [ -f "$install_script" ]; then
         echo "  Reinstalling $role_name..."
         chmod +x "$install_script"
@@ -229,7 +229,7 @@ reinstall_role() {
 for role_dir in "$EXOCORTEX_DIR"/roles/*/; do
     [ -d "$role_dir" ] || continue
     role_name=$(basename "$role_dir")
-    [ -f "$role_dir/install.sh" ] || continue
+    [ -f "$role_dir/install_autodetect.sh" ] || continue
 
     if echo "$CHANGED_FILES" | grep -q "^roles/$role_name/"; then
         reinstall_role "$role_name"
