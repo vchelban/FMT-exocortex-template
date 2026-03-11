@@ -8,20 +8,21 @@
 > - `DP.IWE.002` — шаблон и установка, пререквизиты, FAQ, безопасность
 > - `DP.EXOCORTEX.001` — архитектура экзокортекса (3 слоя, модули)
 > - `DP.ARCH.002` — тиры T1-T5
-> - `DP.AGENT.001` — реестр ИИ-ролей
+> - `DP.ROLE.001` — реестр ИИ-ролей
 
 ---
 
 ## Что такое IWE
 
-IWE (Intelligent Working Environment) — интеллектуальная рабочая среда. Включает элементы четырёх типов:
+IWE (Intelligent Working Environment) — интеллектуальная рабочая среда. Описывается через пять видов (FPF A.7: **Роль → Метод → Рабочий продукт**):
 
-| Тип | Что | Примеры |
+| Вид | Что | Примеры |
 |-----|-----|---------|
-| **Системы** | Программы, которые работают | Claude Code, Telegram-бот, MCP-серверы (knowledge-mcp, ddt), WakaTime, Git, Marp |
-| **Описания** | Правила и методология, загружаемые в ИИ | Экзокортекс (CLAUDE.md + memory/), Pack, промпты агентов |
-| **Роли** | Кто что делает (функция, не исполнитель) | Стратег, Экстрактор, Синхронизатор, Пользователь |
-| **Артефакты** | Рабочие продукты | DS-strategy, Pack-репо, Цифровой двойник |
+| **Системы** | Программы с 4D-границами | Claude Code, Telegram-бот, MCP-серверы, WakaTime, Git, экзокортекс (файлы), Neon DB |
+| **Описания** | Знания, загружаемые в системы | FPF/SPF/ZP, Pack-сущности, промпты ролей, содержимое экзокортекса |
+| **Роли** | Функция, не исполнитель | Стратег (R1) ← Claude, Экстрактор (R2), Синхронизатор (R8), Пользователь ← Человек |
+| **Методы** | Процедуры «как делать» | Протокол ОРЗ, Capture-to-Pack, ArchGate, KE, Note-Review |
+| **Рабочие продукты** | Что производится | DS-strategy, Pack-документы, DS-проекты, события ЦД |
 
 Полная архитектурная модель: [LEARNING-PATH.md § 1.2](LEARNING-PATH.md). Source-of-truth: `DP.IWE.001` (через MCP: `knowledge-mcp search("IWE архитектура")`).
 
@@ -75,14 +76,14 @@ MCP подключается автоматически через `.claude/sett
 ## Три роли в IWE
 
 > В шаблоне экзокортекса пока **3 роли**: Стратег, Экстрактор, Синхронизатор. Набор будет расширяться.
-> Полный реестр ролей: `DP.AGENT.001` (через MCP: `knowledge-mcp search("реестр ролей агентов")`).
+> Полный реестр ролей: `DP.ROLE.001` (через MCP: `knowledge-mcp search("реестр ролей агентов")`).
 
 ### Стратег (R1)
 Планирование и рефлексия. Каждое утро (Вт-Вс) формирует план дня из коммитов вчера. Понедельник — подготовка к недельной сессии. Вечером (23:00) — разбор заметок из Telegram.
 
 Ручной запуск (в терминале или встроенном терминале VS Code):
 ```bash
-bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh day-plan
+bash ~/IWE/FMT-exocortex-template/roles/strategist/scripts/strategist.sh day-plan
 ```
 
 ### Экстрактор (R2)
@@ -90,12 +91,12 @@ bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh day-
 
 Всегда предлагает, никогда не пишет без одобрения (human-in-the-loop).
 
-Установка (в терминале): `bash ~/Github/FMT-exocortex-template/roles/extractor/install.sh`
+Установка (в терминале): `bash ~/IWE/FMT-exocortex-template/roles/extractor/install.sh`
 
 ### Синхронизатор (R8)
 Центральный диспетчер (bash, не ИИ). Управляет расписанием всех ролей, отправляет уведомления в Telegram, делает ночной обзор кода.
 
-Установка (в терминале): `bash ~/Github/FMT-exocortex-template/roles/synchronizer/install.sh`
+Установка (в терминале): `bash ~/IWE/FMT-exocortex-template/roles/synchronizer/install.sh`
 
 ---
 
@@ -128,7 +129,7 @@ MEMORY.md — личные (текущие задачи, РП недели). Р�
 ## Обновление IWE
 
 ```bash
-cd ~/Github/FMT-exocortex-template
+cd ~/IWE/FMT-exocortex-template
 bash update.sh          # обновить
 bash update.sh --check  # проверить без применения
 ```
@@ -154,9 +155,9 @@ bash update.sh --check  # проверить без применения
 
 **Стратег не формирует план** — проверь `launchctl list | grep strategist` (macOS). Если нет — `bash roles/strategist/install.sh`.
 
-**MEMORY.md не загружается** — проверь путь: `~/.claude/projects/-Users-<username>-Github/memory/MEMORY.md`. Имя директории = путь к workspace через дефисы.
+**MEMORY.md не загружается** — проверь путь: `~/.claude/projects/-Users-<username>-IWE/memory/MEMORY.md`. Имя директории = путь к workspace через дефисы.
 
-**DS-strategy не создан** — вручную: `mkdir -p ~/Github/DS-strategy/{current,inbox,docs,archive} && cd ~/Github/DS-strategy && git init`.
+**DS-strategy не создан** — вручную: `mkdir -p ~/IWE/DS-strategy/{current,inbox,docs,archive} && cd ~/IWE/DS-strategy && git init`.
 
 **Заметки не приходят из Telegram** — проверь подписку в @aist_me_bot. Формат: точка + текст (`.Моя заметка`).
 
@@ -199,8 +200,8 @@ export TELEGRAM_CHAT_ID="your-id"
 - [principles-vs-skills.md](principles-vs-skills.md) — почему навыков недостаточно: принципы и генеративная иерархия
 
 **В Pack (через MCP `knowledge-mcp search`):**
-- `DP.IWE.001` — что такое IWE, зачем, 4 архитектурных вида, сравнения (vs экзокортекс, vs агенты, vs second brain)
+- `DP.IWE.001` — что такое IWE, зачем, 5 архитектурных видов, сравнения (vs экзокортекс, vs агенты, vs second brain)
 - `DP.IWE.002` — шаблон и установка: пререквизиты, стоимость, роли, ОРЗ, FAQ, безопасность
 - `DP.EXOCORTEX.001` — модульный экзокортекс: 3 слоя, template-sync, standard/personal
 - `DP.ARCH.002` — тиры T1-T5: что доступно на каждом уровне
-- `DP.AGENT.001` — полный реестр ИИ-ролей (21 роль)
+- `DP.ROLE.001` — полный реестр ИИ-ролей (21 роль)

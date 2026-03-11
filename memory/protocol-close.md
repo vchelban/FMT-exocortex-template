@@ -27,7 +27,7 @@
    - Классифицировать → маршрутизировать → формализовать → валидировать
    - Показать Extraction Report → получить одобрение
    - Применить одобренные (accept → Pack/CLAUDE.md/memory)
-2. Обновить MEMORY.md (статус РП) + `DS-strategy/docs/WP-REGISTRY.md` (если статус РП изменился)
+2. Обновить MEMORY.md (статус РП) + `DS-my-strategy/docs/WP-REGISTRY.md` (если статус РП изменился)
 3. Зафиксировать: что сделано, что осталось
 4. Закоммитить (с подтверждением)
 5. Обновить `DS-my-strategy/current/Plan W{N}...` (статусы РП)
@@ -75,6 +75,7 @@
 
 ## Чеклист Close
 
+- [ ] **Session log:** удалить строку этой сессии из `DS-strategy/inbox/open-sessions.log`
 - [ ] Все изменения закоммичены и запушены
 - [ ] MEMORY.md обновлён (статусы РП)
 - [ ] DS-my-strategy/current/Plan обновлён

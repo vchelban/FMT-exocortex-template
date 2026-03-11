@@ -153,6 +153,20 @@ claude --version
 
 При первом запуске Claude Code попросит войти в аккаунт Anthropic — следуй инструкциям в терминале.
 
+### 0.5b Оптимизация стоимости: выбор модели
+
+Claude Code позволяет выбирать модель для каждой задачи. Правильный выбор экономит лимит подписки:
+
+| Модель | Когда использовать | Стоимость |
+|--------|-------------------|-----------|
+| **Opus** | Архитектура, сложный код, стратегия, multi-system изменения | Высокая |
+| **Sonnet** | Типовые задачи, одно-файловые правки, написание контента | Средняя |
+| **Haiku** | Быстрые поиски, простые вопросы, тривиальные фиксы, автозадачи | Низкая |
+
+Переключить модель в Claude Code: `/model` → выбрать. Для автоматических задач (Стратег, Экстрактор) рекомендуется Haiku — экономит ~80% лимита по сравнению с Opus.
+
+> **Совет:** На подписке Claude Pro ($20/мес) активно используйте Haiku для рутины (утренние планы, поиск по файлам, тривиальные правки). Opus — только для архитектурных решений и сложного кода.
+
 ### 0.6 VS Code (рекомендуется)
 
 VS Code — редактор кода с графическим интерфейсом. В нём удобно работать с Claude Code: видишь файлы, терминал и ИИ-ассистента в одном окне. **Без VS Code** придётся работать только через терминал — это возможно, но менее наглядно.
@@ -166,14 +180,14 @@ VS Code — редактор кода с графическим интерфей
 
 ### 1.1 Создай рабочую папку
 
-Создай на своём компьютере **одну папку** для всех репозиториев — текущих и будущих. В неё будут клонироваться все репозитории: `FMT-exocortex-template/`, `DS-strategy/`, `PACK-{область}/`, `DS-{проекты}/` и др. `CLAUDE.md` тоже будет лежать в корне этой папки. По умолчанию это `~/Github`:
+Создай на своём компьютере **одну папку** для всех репозиториев — текущих и будущих. В неё будут клонироваться все репозитории: `FMT-exocortex-template/`, `DS-strategy/`, `PACK-{область}/`, `DS-{проекты}/` и др. `CLAUDE.md` тоже будет лежать в корне этой папки. По умолчанию это `~/IWE`:
 
 ```bash
-mkdir -p ~/Github
-cd ~/Github
+mkdir -p ~/IWE
+cd ~/IWE
 ```
 
-> **Важно:** Название может быть любым (не обязательно `Github`), но все репо должны быть в одном месте — Claude Code ориентируется на эту структуру.
+> **Важно:** Название может быть любым, но все репо должны быть в одном месте — Claude Code ориентируется на эту структуру. Рекомендуем `~/IWE`.
 
 ### 1.2 Форкни шаблон и запусти установку
 
@@ -195,6 +209,7 @@ bash setup.sh
 | Вопрос | Что ввести | Пример |
 |--------|-----------|--------|
 | GitHub username | Твой логин на GitHub | `ivan-petrov` |
+| Имя экзокортекс-репо | Название твоего репо | `DS-exocortex` (по умолчанию) |
 | Workspace directory | Рабочая папка | Просто нажми Enter (определяется автоматически) |
 | Claude CLI path | Путь к claude | Просто нажми Enter (определяется автоматически) |
 | Strategist launch hour (UTC) | Час запуска Стратега | `4` (= 7:00 MSK, 8:00 Алматы) |
@@ -213,13 +228,13 @@ bash setup.sh
 В терминале:
 ```bash
 # Должен существовать
-ls ~/Github/CLAUDE.md
+ls ~/IWE/CLAUDE.md
 
 # Должны быть файлы памяти (10+)
 ls ~/.claude/projects/*/memory/
 
 # Должен быть стратегический хаб
-ls ~/Github/DS-strategy/
+ls ~/IWE/DS-strategy/
 
 # Стратег должен быть в расписании (macOS)
 launchctl list | grep strategist
@@ -234,7 +249,7 @@ MCP (Model Context Protocol) — это доступ Claude Code к базе з�
 В Claude Code (VS Code или терминале):
 ```
 # Открой Claude Code в папке экзокортекса
-cd ~/Github/FMT-exocortex-template
+cd ~/IWE/FMT-exocortex-template
 claude
 
 # В Claude Code выполни:
@@ -253,7 +268,7 @@ Setup.sh устанавливает только Стратега. Экстра�
 
 В терминале:
 ```bash
-cd ~/Github/FMT-exocortex-template
+cd ~/IWE/FMT-exocortex-template
 
 # Экстрактор — извлечение знаний из сессий, проверка inbox (каждые 3 часа)
 bash roles/extractor/install.sh
@@ -271,29 +286,29 @@ bash roles/synchronizer/install.sh
 
 **`CLAUDE.md` не найден:**
 ```bash
-cp ~/Github/FMT-exocortex-template/CLAUDE.md ~/Github/CLAUDE.md
+cp ~/IWE/FMT-exocortex-template/CLAUDE.md ~/IWE/CLAUDE.md
 ```
 
 **Memory не найдена:**
 ```bash
 # Определи slug
-echo $HOME/Github | tr '/' '-'
-# Пример результата: -Users-ivan-Github
+echo $HOME/IWE | tr '/' '-'
+# Пример результата: -Users-ivan-IWE
 
 # Создай директорию и скопируй
-mkdir -p ~/.claude/projects/-Users-ivan-Github/memory
-cp ~/Github/FMT-exocortex-template/memory/*.md ~/.claude/projects/-Users-ivan-Github/memory/
+mkdir -p ~/.claude/projects/-Users-ivan-IWE/memory
+cp ~/IWE/FMT-exocortex-template/memory/*.md ~/.claude/projects/-Users-ivan-IWE/memory/
 ```
 
 **launchd не загружен:**
 ```bash
-cd ~/Github/FMT-exocortex-template/roles/strategist
+cd ~/IWE/FMT-exocortex-template/roles/strategist
 bash install.sh
 ```
 
 **DS-strategy не создан:**
 ```bash
-cd ~/Github
+cd ~/IWE
 mkdir -p DS-strategy/{current,inbox,docs,archive/wp-contexts,exocortex}
 cd DS-strategy && git init && git add -A && git commit -m "Initial"
 gh repo create $(gh api user -q .login)/DS-strategy --private --source=. --push
@@ -308,12 +323,12 @@ gh repo create $(gh api user -q .login)/DS-strategy --private --source=. --push
 
 **Вариант А — через VS Code (рекомендуется):**
 1. Открой VS Code
-2. `File → Open Folder` → выбери папку `~/Github`
+2. `File → Open Folder` → выбери папку `~/IWE`
 3. Открой панель Claude Code: `Cmd+Shift+P` (macOS) или `Ctrl+Shift+P` (Windows) → набери «Claude Code: Open» → Enter
 
 **Вариант Б — через терминал:**
 ```bash
-cd ~/Github
+cd ~/IWE
 claude
 ```
 
@@ -414,25 +429,25 @@ sudo pmset repeat wakeorpoweron MTWRFSU 03:55:00
 В терминале:
 ```bash
 # План дня прямо сейчас
-bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh day-plan
+bash ~/IWE/FMT-exocortex-template/roles/strategist/scripts/strategist.sh day-plan
 
 # Сессия стратегирования (интерактивная)
-bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh strategy-session
+bash ~/IWE/FMT-exocortex-template/roles/strategist/scripts/strategist.sh strategy-session
 
 # Обзор заметок
-bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh note-review
+bash ~/IWE/FMT-exocortex-template/roles/strategist/scripts/strategist.sh note-review
 
 # Итоги недели
-bash ~/Github/FMT-exocortex-template/roles/strategist/scripts/strategist.sh week-review
+bash ~/IWE/FMT-exocortex-template/roles/strategist/scripts/strategist.sh week-review
 
 # Экстрактор: извлечь знания из текущей сессии
-bash ~/Github/FMT-exocortex-template/roles/extractor/scripts/extractor.sh session-close
+bash ~/IWE/FMT-exocortex-template/roles/extractor/scripts/extractor.sh session-close
 
 # Экстрактор: проверить inbox
-bash ~/Github/FMT-exocortex-template/roles/extractor/scripts/extractor.sh inbox-check
+bash ~/IWE/FMT-exocortex-template/roles/extractor/scripts/extractor.sh inbox-check
 
 # Синхронизатор: статус всех задач
-bash ~/Github/FMT-exocortex-template/roles/synchronizer/scripts/scheduler.sh status
+bash ~/IWE/FMT-exocortex-template/roles/synchronizer/scripts/scheduler.sh status
 ```
 
 ---
@@ -458,7 +473,7 @@ Claude выполняет задачу. На каждом рубеже (подз
 
 В терминале:
 ```bash
-cd ~/Github/FMT-exocortex-template
+cd ~/IWE/FMT-exocortex-template
 bash update.sh
 ```
 
@@ -470,6 +485,8 @@ bash update.sh
 ---
 
 ## Безопасность и приватность
+
+> Полная политика данных: [DATA-POLICY.md](DATA-POLICY.md) | Каноническое описание: [DP.D.035](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/01-domain-contract/DP.D.035-data-policy.md)
 
 IWE работает преимущественно локально. Вот что нужно знать о безопасности.
 
@@ -564,13 +581,13 @@ rm ~/Library/LaunchAgents/com.extractor.*.plist 2>/dev/null
 rm ~/Library/LaunchAgents/com.exocortex.*.plist 2>/dev/null
 
 # Удалить файлы
-rm ~/Github/CLAUDE.md
+rm ~/IWE/CLAUDE.md
 rm -rf ~/.claude/projects/*/memory/
 rm -rf ~/.local/state/exocortex/
 
 # Репозитории (по желанию)
-rm -rf ~/Github/FMT-exocortex-template
-rm -rf ~/Github/DS-strategy
+rm -rf ~/IWE/FMT-exocortex-template
+rm -rf ~/IWE/DS-strategy
 ```
 
 ---
@@ -600,11 +617,11 @@ rm -rf ~/Github/DS-strategy
 
 | Сущность | Что содержит |
 |----------|-------------|
-| `DP.IWE.001` | Что такое IWE, зачем, 4 архитектурных вида, тиры, контуры |
+| `DP.IWE.001` | Что такое IWE, зачем, 5 архитектурных видов (системы, описания, роли, методы, рабочие продукты), тиры, контуры |
 | `DP.IWE.002` | Шаблон и установка: пререквизиты, стоимость, роли, ОРЗ, FAQ, безопасность |
 | `DP.EXOCORTEX.001` | Модульный экзокортекс: 3 слоя, template-sync, standard/personal |
 | `DP.ARCH.002` | Тиры T1-T5: что доступно на каждом уровне |
-| `DP.AGENT.001` | Полный реестр ИИ-ролей (21 роль) |
+| `DP.ROLE.001` | Полный реестр ИИ-ролей (21 роль) |
 
 > **Нужна помощь?** Спроси бота @aist_me_bot — он ищет по базе знаний платформы (Pack).
 > **Техническая проблема?** Открой issue: [github.com/aisystant/FMT-exocortex-template/issues](https://github.com/aisystant/FMT-exocortex-template/issues)
