@@ -237,7 +237,7 @@ if [ "$EXOCORTEX_REPO" != "$CURRENT_DIR_NAME" ]; then
     else
         # Replace references in all text files
         find "$TEMPLATE_DIR" -type f \( -name "*.md" -o -name "*.json" -o -name "*.sh" -o -name "*.plist" -o -name "*.yaml" -o -name "*.yml" \) | while read file; do
-            sed -i '' "s|$CURRENT_DIR_NAME|$EXOCORTEX_REPO|g" "$file"
+            sed -i "s|$CURRENT_DIR_NAME|$EXOCORTEX_REPO|g" "$file"
         done
 
         # Rename GitHub repo (if gh is available and not core mode)
